@@ -1,0 +1,2791 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>SL Tech Hub - Electronics & Electrical Repair Database</title>
+
+  <!-- Anti-Clickjacking / Frame Busting -->
+  <script>
+    (function preventFraming() {
+      try {
+        if (window.top !== window.self) {
+          window.top.location = window.self.location.href;
+        }
+      } catch (e) {
+        document.documentElement.innerHTML = "";
+      }
+    })();
+  </script>
+
+  <!-- Firebase SDKs (Compat v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans Sinhala", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #f4f6f8;
+      color: #1f2937;
+      line-height: 1.55;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    @media print {
+      body { display: none !important; }
+    }
+
+    input, textarea, select, [contenteditable="true"] {
+      user-select: text;
+      -webkit-user-select: text;
+      width: 100%;
+      background-color: #ffffff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: #ff6a00;
+      box-shadow: 0 0 0 3px rgba(255, 106, 0, 0.16);
+    }
+
+    button, a {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Alibaba Light Theme Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e7eb;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .topbar-accent {
+      height: 3px;
+      background: linear-gradient(90deg, #ff6a00, #ff9900, #ea580c);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ff7b00, #ea580c);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 800;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(234, 88, 12, 0.22);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #ff6a00;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .status-banner {
+      background: #fff7ed;
+      border-bottom: 1px solid #fed7aa;
+      color: #9a3412;
+      font-size: 12px;
+      text-align: center;
+      padding: 8px 16px;
+    }
+
+    /* Main Layout */
+    .main-wrap {
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 44px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-sm {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .auth-box {
+      max-width: 460px;
+      margin: 20px auto;
+    }
+
+    .gate-box {
+      max-width: 600px;
+      margin: 20px auto;
+    }
+
+    .dash-layout {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .sidebar {
+      width: 265px;
+      flex: 0 0 265px;
+      position: sticky;
+      top: 78px;
+    }
+
+    .content-area {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (max-width: 1023px) {
+      .dash-layout {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        flex: none;
+        position: static;
+      }
+    }
+
+    /* Auth Tabs & Sidebar Nav */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 18px;
+      gap: 4px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #6b7280;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 10px 6px;
+    }
+
+    .auth-tab.active {
+      color: #ff6a00;
+      border-bottom-color: #ff6a00;
+      font-weight: 700;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #374151;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      margin-bottom: 5px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: #f9fafb;
+      color: #111827;
+      border-color: #e5e7eb;
+    }
+
+    .nav-btn.active {
+      background: #fff7ed;
+      color: #ea580c;
+      border-color: #fdba74;
+      font-weight: 700;
+    }
+
+    .nav-btn.admin-btn {
+      background: #fefce8;
+      color: #a16207;
+      border-color: #fde047;
+      margin-top: 8px;
+    }
+
+    .nav-btn.admin-btn.active {
+      background: #f59e0b;
+      color: #ffffff;
+      border-color: #f59e0b;
+    }
+
+    /* Buttons & Badges */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      text-decoration: none;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      opacity: 0.94;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-orange {
+      background: linear-gradient(90deg, #ff7b00, #ea580c);
+      color: #ffffff;
+    }
+
+    .btn-amber {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+
+    .btn-sky {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: #16a34a;
+      color: #ffffff;
+      padding: 6px 11px;
+      font-size: 11px;
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #1f2937;
+      border: 1px solid #d1d5db;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+    }
+
+    .btn-danger {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .pill-orange { background: #ffedd5; color: #c2410c; }
+    .pill-emerald { background: #dcfce7; color: #15803d; }
+    .pill-amber { background: #fef3c7; color: #b45309; }
+    .pill-rose { background: #ffe4e6; color: #be123c; }
+    .pill-sky { background: #e0f2fe; color: #0369a1; }
+
+    /* Layout Helpers */
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .stack-md { display: flex; flex-direction: column; gap: 14px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .row-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: #374151;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .muted {
+      color: #6b7280;
+      font-size: 12px;
+    }
+
+    .info-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 12px;
+      color: #1f2937;
+    }
+
+    .solution-box {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 12px;
+      color: #7c2d12;
+    }
+
+    .alert-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    .alert-rose { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .alert-blue { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .alert-orange { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
+
+    /* Post Cards */
+    .post-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .post-card:hover {
+      border-color: #fdba74;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
+    }
+
+    .post-thumb-wrap {
+      position: relative;
+      height: 190px;
+      background: #f3f4f6;
+      cursor: pointer;
+    }
+
+    .post-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .post-body {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .post-footer {
+      padding: 10px 15px;
+      background: #f9fafb;
+      border-top: 1px solid #e5e7eb;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: #4b5563;
+      font-weight: 700;
+      background: #f9fafb;
+    }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.85);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-inner {
+      max-width: 880px;
+      width: 100%;
+      position: relative;
+    }
+
+    .modal-img {
+      width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;" ondragstart="return false;" onselectstart="return false;">
+
+  <!-- ===================================================================== -->
+  <!-- 1. CONFIGURATION (FIREBASE CONFIG, ADMIN & BANK DETAILS)              -->
+  <!-- ===================================================================== -->
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyB0NOSKJayCktUT05mm8UZmjyBcj4Q8D2c",
+      authDomain: "smart-cool-solutions.firebaseapp.com",
+      databaseURL: "https://smart-cool-solutions-default-rtdb.firebaseio.com",
+      projectId: "smart-cool-solutions",
+      storageBucket: "smart-cool-solutions.firebasestorage.app",
+      messagingSenderId: "923617383177",
+      appId: "1:923617383177:web:f37cf344fe4b3ffcf679d8"
+    };
+
+    const ADMIN_CREDENTIALS = {
+      email: "anura2405@gmail.com",
+      password: "Sinhara@5287",
+      name: "I. M. A. S. Kumara (Admin)",
+      phone: "0711094820",
+      city: "Anuradhapura"
+    };
+
+    const BANK_DETAILS = {
+      accountNumber: "1168 5705 9243",
+      bankName: "Sampath Bank",
+      accountHolder: "I. M. A. S. Kumara",
+      monthlyFee: "Rs. 100.00"
+    };
+
+    const MEMBERSHIP_DAYS = 30;
+    const MEMBERSHIP_MS = MEMBERSHIP_DAYS * 24 * 60 * 60 * 1000;
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- 2. CLIENT-SIDE SECURITY LOCKS (RIGHT-CLICK, SHORTCUTS & CONSOLE)      -->
+  <!-- ===================================================================== -->
+  <script>
+    (function initSecurityShield() {
+      document.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+        return false;
+      }, { capture: true });
+
+      ["copy", "cut"].forEach(evtName => {
+        document.addEventListener(evtName, function (e) {
+          const tag = (e.target && e.target.tagName || "").toLowerCase();
+          if (tag !== "input" && tag !== "textarea") {
+            e.preventDefault();
+            return false;
+          }
+        }, { capture: true });
+      });
+
+      document.addEventListener("keydown", function (e) {
+        const key = (e.key || "").toLowerCase();
+        const ctrlOrMeta = e.ctrlKey || e.metaKey;
+
+        if (
+          e.key === "F12" ||
+          (ctrlOrMeta && e.shiftKey && ["i", "j", "c", "k", "e"].includes(key)) ||
+          (ctrlOrMeta && ["u", "s", "p"].includes(key))
+        ) {
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
+        }
+      }, { capture: true });
+
+      const noop = function () {};
+      try {
+        const methods = ["log", "warn", "error", "info", "debug", "trace", "dir", "dirxml", "table", "group", "groupCollapsed", "groupEnd", "assert", "count", "time", "timeEnd", "profile", "profileEnd", "clear"];
+        methods.forEach(fn => {
+          if (window.console) {
+            try {
+              Object.defineProperty(window.console, fn, {
+                value: noop,
+                writable: false,
+                configurable: false
+              });
+            } catch (_) {
+              try { window.console[fn] = noop; } catch (__) {}
+            }
+          }
+        });
+      } catch (_) {}
+
+      let devtoolsDetected = false;
+      setInterval(function () {
+        const widthDiff = Math.abs(window.outerWidth - window.innerWidth);
+        const heightDiff = Math.abs(window.outerHeight - window.innerHeight);
+        if (widthDiff > 240 || heightDiff > 240) {
+          devtoolsDetected = true;
+        }
+        if (devtoolsDetected) {
+          const t0 = performance.now();
+          debugger;
+          if (performance.now() - t0 > 130) {
+            document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4f6f8;color:#111827;font-family:sans-serif;padding:24px;text-align:center;"><div style="background:#fff;border:1px solid #fed7aa;padding:24px;border-radius:16px;max-width:420px;"><h2 style="margin:0;font-size:18px;font-weight:800;color:#ea580c;">Security Protection Active</h2><p style="font-size:13px;color:#4b5563;margin-top:8px;">Developer inspection is blocked on this page. Close DevTools and refresh.</p></div></div>`;
+          }
+        }
+      }, 2500);
+    })();
+  </script>
+
+  <!-- Top Navbar -->
+  <header class="topbar">
+    <div class="topbar-accent"></div>
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <button id="mobileSidebarBtn" onclick="toggleMobileSidebar()" class="btn btn-secondary hidden">
+          ☰ Menu
+        </button>
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1 class="brand-title">SL Tech Repair Hub</h1>
+          <p class="brand-sub">Electronics & Electrical Fault Database</p>
+        </div>
+      </div>
+
+      <div id="navUserArea" class="row-gap hidden">
+        <span id="navMemberIdBadge" class="pill pill-orange hidden"></span>
+        <span id="navSubBadge" class="pill pill-emerald"></span>
+        <span id="navUserName" class="muted" style="color:#111827;font-weight:600;"></span>
+        <button onclick="logoutUser()" class="btn btn-danger">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Firebase Status Banner -->
+  <div id="firebaseNoticeBanner" class="status-banner hidden"></div>
+
+  <!-- Main Container -->
+  <main class="main-wrap">
+
+    <!-- ==================== AUTH SECTION ==================== -->
+    <section id="authSection" class="auth-box">
+      <div class="card">
+        <div class="auth-tabs">
+          <button id="tabPinLoginBtn" type="button" onclick="switchAuthTab('pin')" class="auth-tab active">ID + PIN Login</button>
+          <button id="tabLoginBtn" type="button" onclick="switchAuthTab('login')" class="auth-tab">Email Login</button>
+          <button id="tabRegBtn" type="button" onclick="switchAuthTab('register')" class="auth-tab">Register</button>
+        </div>
+
+        <!-- 1. Member ID + PIN Login Form -->
+        <form id="pinLoginForm" onsubmit="handlePinLogin(event)" class="stack-md">
+          <div class="alert-box alert-orange" style="margin-bottom:0;">
+            Admin අනුමත කළාට පසු ලැබුණු <strong>Member ID</strong> එක සහ <strong>PIN</strong> එක ඇතුළත් කර පිවිසෙන්න. (Membership දින 30කට වලංගුයි).
+          </div>
+          <div>
+            <label class="field-label">Member ID No</label>
+            <input type="text" id="loginMemberId" required placeholder="උදා: TECH-1234" style="text-transform:uppercase;font-family:monospace;" />
+          </div>
+          <div>
+            <label class="field-label">Access PIN (ඉලක්කම් 6)</label>
+            <input type="password" id="loginPinCode" maxlength="6" required placeholder="••••••" style="font-family:monospace;letter-spacing:4px;" />
+          </div>
+          <button type="submit" id="pinLoginSubmitBtn" class="btn btn-orange btn-block">
+            ID + PIN මගින් Login වන්න
+          </button>
+        </form>
+
+        <!-- 2. Email & Password Login Form -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="stack-md hidden">
+          <div>
+            <label class="field-label">Email Address</label>
+            <input type="email" id="loginEmail" required placeholder="anura2405@gmail.com" />
+          </div>
+          <div>
+            <label class="field-label">Password</label>
+            <input type="password" id="loginPassword" required placeholder="••••••••" />
+          </div>
+          <button type="submit" id="loginSubmitBtn" class="btn btn-orange btn-block">
+            Login වන්න
+          </button>
+        </form>
+
+        <!-- 3. Register Form -->
+        <form id="registerForm" onsubmit="handleRegister(event)" class="stack-md hidden">
+          <div>
+            <label class="field-label">සම්පූර්ණ නම (Technician Name)</label>
+            <input type="text" id="regName" autocomplete="off" required placeholder="උදා: කසුන් පෙරේරා" />
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label">Phone / WhatsApp</label>
+              <input type="tel" id="regPhone" autocomplete="off" required placeholder="07X XXXXXXX" />
+            </div>
+            <div>
+              <label class="field-label">නගරය (City)</label>
+              <input type="text" id="regCity" autocomplete="off" required placeholder="උදා: අනුරාධපුර" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">Email Address</label>
+            <input type="email" id="regEmail" autocomplete="off" required placeholder="tech@example.com" />
+          </div>
+          <div>
+            <label class="field-label">Password (අවම අකුරු 6ක්)</label>
+            <input type="password" id="regPassword" autocomplete="new-password" minlength="6" required placeholder="••••••••" />
+          </div>
+          <button type="submit" id="regSubmitBtn" class="btn btn-orange btn-block">
+            ගිණුම සාදන්න (Register)
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== SUBSCRIPTION / PAYMENT GATE ==================== -->
+    <section id="paymentGateSection" class="gate-box hidden">
+      <div class="card" style="border-color:#fdba74;">
+        <div class="row-gap" style="margin-bottom:14px;">
+          <div class="brand-icon">💳</div>
+          <div>
+            <h2 style="margin:0;font-size:18px;font-weight:700;color:#111827;">මාසික සාමාජික ගාස්තුව (Rs. 100 • දින 30)</h2>
+            <p class="muted" style="margin:2px 0 0;">Member ID: <span id="gateMemberId" class="pill pill-orange"></span></p>
+          </div>
+        </div>
+
+        <div id="deactivatedAlert" class="alert-box alert-rose hidden">
+          ⛔ <strong>ඔබගේ දින 30 සාමාජික කාලය අවසන් වී ඇත / ගිණුම Deactivate කර ඇත.</strong><br/>
+          <span class="muted" style="color:#991b1b;">නැවත දින 30ක් සඳහා සක්‍රීය කරගැනීමට Rs. 100 ගෙවා slip එක upload කරන්න.</span>
+        </div>
+
+        <div id="pendingPaymentAlert" class="alert-box alert-blue hidden">
+          ⏳ <strong>ඔබගේ ගෙවීම Admin පරීක්ෂාව සඳහා යොමු කර ඇත.</strong><br/>
+          <span class="muted" style="color:#1e40af;">Admin අනුමත කළ පසු ඔබගේ Member ID එකට PIN එකක් generate වී දින 30ක් active වේ.</span>
+        </div>
+
+        <div class="info-box stack-sm" style="margin-bottom:16px;padding:14px;">
+          <div class="row-between">
+            <span class="muted">Monthly Subscription Fee (30 Days)</span>
+            <strong style="font-size:15px;color:#ea580c;">Rs. 100.00 / දින 30</strong>
+          </div>
+          <div class="row-between">
+            <span>Bank: <strong id="displayBankName">Sampath Bank</strong></span>
+            <span>Name: <strong id="displayAccHolder">I. M. A. S. Kumara</strong></span>
+          </div>
+          <div class="row-between" style="background:#ffffff;padding:10px 12px;border-radius:8px;border:1px solid #d1d5db;">
+            <span id="displayAccNo" style="font-family:monospace;font-size:17px;font-weight:700;letter-spacing:1.5px;color:#111827;">1168 5705 9243</span>
+            <button type="button" onclick="copyBankAcc()" class="btn btn-secondary">Copy</button>
+          </div>
+        </div>
+
+        <form onsubmit="submitPaymentSlip(event)" class="stack-md">
+          <div>
+            <label class="field-label">Transaction Reference Number / ගෙවූ දිනය හා වේලාව</label>
+            <input type="text" id="payRefNo" required placeholder="උදා: Ref 9823412 / 2026-11-27 10:30 AM" />
+          </div>
+          <div>
+            <label class="field-label">Bank Slip / Screenshot Photo</label>
+            <input type="file" id="paySlipFile" accept="image/*" required />
+          </div>
+          <button type="submit" id="submitPayBtn" class="btn btn-orange btn-block">
+            Payment Slip එක Submit කරන්න
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN APP DASHBOARD ==================== -->
+    <section id="dashboardSection" class="hidden">
+      <div class="dash-layout">
+
+        <!-- LEFT SIDEBAR MENU -->
+        <aside id="leftSidebar" class="sidebar card-sm">
+          <div style="padding:4px 8px 10px;margin-bottom:8px;border-bottom:1px solid #e5e7eb;">
+            <span class="muted" style="font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Categories & Menu</span>
+          </div>
+
+          <button onclick="switchDashTab('feed')" data-tab="feed" class="nav-btn active">
+            <span>🔍 Repair Database</span>
+            <span id="totalRepairsBadge" class="pill pill-orange">0</span>
+          </button>
+
+          <button onclick="switchDashTab('add')" data-tab="add" class="nav-btn">
+            <span>➕ අලුත් Repair එකක් දාන්න</span>
+          </button>
+
+          <button onclick="switchDashTab('market')" data-tab="market" class="nav-btn">
+            <span>🛒 Spare Parts Market</span>
+            <span id="marketCountBadge" class="pill pill-amber">0</span>
+          </button>
+
+          <button onclick="switchDashTab('diagram')" data-tab="diagram" class="nav-btn">
+            <span>📐 Diagram Search</span>
+            <span class="pill pill-sky">ONLINE</span>
+          </button>
+
+          <button onclick="switchDashTab('parts')" data-tab="parts" class="nav-btn">
+            <span>🔢 IC & Part Lookup</span>
+          </button>
+
+          <button onclick="switchDashTab('saved')" data-tab="saved" class="nav-btn">
+            <span>📌 Saved Repairs</span>
+            <span id="savedCountBadge" class="pill pill-emerald">0</span>
+          </button>
+
+          <button onclick="switchDashTab('membership')" data-tab="membership" class="nav-btn">
+            <span>💳 My ID, PIN & Slip</span>
+          </button>
+
+          <!-- STRICTLY ADMIN ONLY -->
+          <button onclick="switchDashTab('admin')" data-tab="admin" id="btnTabAdmin" class="nav-btn admin-btn hidden">
+            <span>🛡️ Admin Panel</span>
+            <span id="pendingCountBadge" class="pill pill-amber" style="background:#f59e0b;color:#ffffff;">0</span>
+          </button>
+        </aside>
+
+        <!-- RIGHT CONTENT AREA -->
+        <div class="content-area">
+
+          <!-- Member ID & Generated PIN Banner -->
+          <div id="memberPinBanner" class="card-sm hidden" style="border-color:#fdba74;background:#fffaf5;">
+            <div class="row-between">
+              <div class="row-gap" style="gap:20px;">
+                <div>
+                  <span class="muted" style="display:block;">Member ID No</span>
+                  <strong id="dashMemberId" style="font-family:monospace;font-size:14px;color:#111827;"></strong>
+                </div>
+                <div>
+                  <span class="muted" style="display:block;">Generated Access PIN</span>
+                  <strong id="dashMemberPin" style="font-family:monospace;font-size:14px;color:#ea580c;letter-spacing:2px;"></strong>
+                </div>
+                <div>
+                  <span class="muted" style="display:block;">30-Day Validity</span>
+                  <strong id="subExpiryInfo" style="font-size:12px;color:#1f2937;"></strong>
+                </div>
+              </div>
+              <button onclick="copyMemberCredentials()" class="btn btn-secondary">Copy ID & PIN</button>
+            </div>
+          </div>
+
+          <!-- TAB 1: REPAIR FEED & SEARCH -->
+          <div id="tabFeed" class="dash-tab-panel stack-md">
+            <div class="card-sm grid-4">
+              <input type="text" id="searchInput" oninput="renderRepairs()" placeholder="Brand, Model, Fault හෝ IC අංකය search කරන්න..." />
+              <select id="filterType" onchange="renderRepairs()">
+                <option value="ALL">සියලුම වර්ග (Electronic & Electrical)</option>
+                <option value="Electronic">Electronic Items</option>
+                <option value="Electrical">Electrical Items</option>
+              </select>
+              <select id="filterCategory" onchange="renderRepairs()">
+                <option value="ALL">සියලුම Categories</option>
+                <option value="TV / Monitor">TV / Monitor</option>
+                <option value="Audio / Amplifier">Audio / Amplifier</option>
+                <option value="Inverter / UPS / Solar">Inverter / UPS / Solar</option>
+                <option value="Refrigerator / AC">Refrigerator / AC</option>
+                <option value="Washing Machine">Washing Machine</option>
+                <option value="Kitchen Appliances">Rice Cooker / Blender / Oven</option>
+                <option value="Power Tools / Motors">Fans / Motors / Power Tools</option>
+                <option value="Wiring / Switchgear">House Wiring / Breakers</option>
+                <option value="Other">Other</option>
+              </select>
+              <button type="button" onclick="resetRepairFilters()" class="btn btn-secondary">Reset Filter</button>
+            </div>
+
+            <div id="repairsGrid" class="grid-2"></div>
+          </div>
+
+          <!-- TAB 2: ADD REPAIR EXPERIENCE -->
+          <div id="tabAdd" class="dash-tab-panel hidden" style="max-width:740px;">
+            <div class="card">
+              <h2 style="margin:0 0 4px;font-size:18px;font-weight:700;color:#111827;">අලුත් Repair Experience එකක් එකතු කරන්න</h2>
+              <p class="muted" style="margin:0 0 16px;">ඔබ විසඳූ දෝෂය පිළිබඳ නිවැරදි විස්තර ඇතුළත් කර අනෙක් technicians ලාට උදව් කරන්න.</p>
+
+              <form onsubmit="submitRepairRecord(event)" class="stack-md">
+                <div class="grid-2">
+                  <div>
+                    <label class="field-label">Item Type (වර්ගය)</label>
+                    <select id="repItemType" required>
+                      <option value="Electronic">Electronic Item</option>
+                      <option value="Electrical">Electrical Item</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Category (කාණ්ඩය)</label>
+                    <select id="repCategory" required>
+                      <option value="TV / Monitor">TV / Monitor</option>
+                      <option value="Audio / Amplifier">Audio / Amplifier</option>
+                      <option value="Inverter / UPS / Solar">Inverter / UPS / Solar</option>
+                      <option value="Refrigerator / AC">Refrigerator / AC</option>
+                      <option value="Washing Machine">Washing Machine</option>
+                      <option value="Kitchen Appliances">Rice Cooker / Blender / Oven</option>
+                      <option value="Power Tools / Motors">Fans / Motors / Power Tools</option>
+                      <option value="Wiring / Switchgear">House Wiring / Breakers</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <label class="field-label">Brand (වෙළඳ නාමය)</label>
+                    <input type="text" id="repBrand" required placeholder="උදා: Singer, Samsung, LG, Innovex" />
+                  </div>
+                  <div>
+                    <label class="field-label">Model / Board Number</label>
+                    <input type="text" id="repModel" required placeholder="උදා: UA32N4003 / Mainboard TP.V56" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="field-label">ආපු Fault එක (Reported Fault / Symptom)</label>
+                  <input type="text" id="repFault" required placeholder="උදා: Power එන්නේ නැත, Standby LED blink වෙනවා, E3 error" />
+                </div>
+
+                <div>
+                  <label class="field-label">Check කරපු කොටස් (Checked Parts & Measurements)</label>
+                  <textarea id="repChecked" rows="2" required placeholder="උදා: Power supply 5V, 12V check කළා. Bridge rectifier සහ main fuse හොඳයි."></textarea>
+                </div>
+
+                <div>
+                  <label class="field-label">දාපු කෑල්ල / විසඳුම (Replaced Component & Solution)</label>
+                  <textarea id="repReplaced" rows="2" required placeholder="උදා: C812 (47uF 50V) capacitor එක සහ OB3350CP IC එක අලුතින් දැම්මා."></textarea>
+                </div>
+
+                <div>
+                  <label class="field-label">Fault එක තිබුණු තැන Photo එක (Circuit / Part Image)</label>
+                  <input type="file" id="repImageFile" accept="image/*" required />
+                </div>
+
+                <button type="submit" id="submitRepairBtn" class="btn btn-orange btn-block">
+                  Repair Experience එක Publish කරන්න
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- TAB 3: PCB & SPARE PARTS BUY / SELL + WANTED MARKET -->
+          <div id="tabMarket" class="dash-tab-panel hidden stack-md">
+            <div class="card stack-md">
+              <div class="row-between">
+                <div>
+                  <h2 style="margin:0;font-size:18px;font-weight:700;color:#111827;">🛒 PCB & Spare Parts Market + Wanted Requests</h2>
+                  <p class="muted" style="margin:3px 0 0;">PCB / Spare parts විකුණන්න, අවශ්‍ය කොටස් සඳහා Wanted Request දාන්න.</p>
+                </div>
+                <div class="row-gap">
+                  <button type="button" onclick="toggleMarketForm('sell')" class="btn btn-orange">+ Sell PCB / Part</button>
+                  <button type="button" onclick="toggleMarketForm('wanted')" class="btn btn-sky">🙋 Post Wanted Request</button>
+                </div>
+              </div>
+
+              <!-- SELL FORM -->
+              <form id="sparePostForm" onsubmit="submitSparePart(event)" class="stack-md hidden" style="padding-top:12px;border-top:1px solid #e5e7eb;">
+                <div class="pill pill-orange" style="align-self:flex-start;">New For-Sale Listing</div>
+                <div class="grid-3">
+                  <div>
+                    <label class="field-label">Part Type</label>
+                    <select id="spareType" required>
+                      <option value="PCB Board">PCB Board (Main / Power / Inverter)</option>
+                      <option value="Other Spare Part">Other Spare Part (Motor / IC / Sensor / etc.)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Condition</label>
+                    <select id="spareCondition" required>
+                      <option value="Used / Tested">Used / Tested OK</option>
+                      <option value="Brand New">Brand New</option>
+                      <option value="Salvage / Parts">Salvage / For Parts</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Price (Rs.)</label>
+                    <input type="number" id="sparePrice" min="0" required placeholder="උදා: 3500" />
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div>
+                    <label class="field-label">PCB / Spare Part Name & Model</label>
+                    <input type="text" id="spareTitle" required placeholder="උදා: TP.V56.PB816 Main Board / LG Washing PCB" />
+                  </div>
+                  <div>
+                    <label class="field-label">Contact Phone / WhatsApp</label>
+                    <input type="tel" id="sparePhone" required placeholder="07X XXXXXXX" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="field-label">විස්තරය (Compatibility / Working status / Location)</label>
+                  <textarea id="spareDesc" rows="2" required placeholder="උදා: 32 inch LED TV වලට ගැළපෙනවා. හොඳටම වැඩ. අනුරාධපුර / Courier කළ හැක."></textarea>
+                </div>
+
+                <div>
+                  <label class="field-label">PCB / Spare Part Photo</label>
+                  <input type="file" id="spareImageFile" accept="image/*" required />
+                </div>
+
+                <button type="submit" id="submitSpareBtn" class="btn btn-orange btn-block">
+                  Publish For-Sale Ad
+                </button>
+              </form>
+
+              <!-- WANTED REQUEST FORM -->
+              <form id="wantedPostForm" onsubmit="submitWantedRequest(event)" class="stack-md hidden" style="padding-top:12px;border-top:1px solid #e5e7eb;">
+                <div class="pill pill-sky" style="align-self:flex-start;">New Wanted Request</div>
+                <div class="grid-3">
+                  <div>
+                    <label class="field-label">Needed Type</label>
+                    <select id="wantedType" required>
+                      <option value="PCB Board">PCB Board</option>
+                      <option value="Other Spare Part">Other Spare Part</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Budget / Target Price (Rs.)</label>
+                    <input type="number" id="wantedBudget" min="0" placeholder="උදා: 3000 (Optional)" />
+                  </div>
+                  <div>
+                    <label class="field-label">Contact Phone / WhatsApp</label>
+                    <input type="tel" id="wantedPhone" required placeholder="07X XXXXXXX" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="field-label">අවශ්‍ය PCB Code / Spare Part විස්තරය</label>
+                  <input type="text" id="wantedTitle" required placeholder="උදා: Samsung UA32H4003 Power / Main PCB හෝ 12V Inverter Board" />
+                </div>
+
+                <div>
+                  <label class="field-label">අමතර විස්තර (Urgency / Brand / Notes)</label>
+                  <textarea id="wantedDesc" rows="2" required placeholder="උදා: හදිස්සියි, working board එකක් නම් වඩා හොඳයි. අනුරාධපුර අවට හෝ courier."></textarea>
+                </div>
+
+                <button type="submit" id="submitWantedBtn" class="btn btn-sky btn-block">
+                  Publish Wanted Request
+                </button>
+              </form>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="card-sm grid-4">
+              <input type="text" id="spareSearchInput" oninput="renderSpareParts()" placeholder="PCB code, part name, wanted item හෝ city search..." />
+              <select id="marketModeFilter" onchange="renderSpareParts()">
+                <option value="ALL">All (For Sale + Wanted)</option>
+                <option value="SELL">For Sale Only (විකිණීමට)</option>
+                <option value="WANTED">Wanted Only (ඕනෑ කරන කොටස්)</option>
+              </select>
+              <select id="spareFilterType" onchange="renderSpareParts()">
+                <option value="ALL">All Part Types</option>
+                <option value="PCB Board">PCB Boards Only</option>
+                <option value="Other Spare Part">Other Spare Parts Only</option>
+              </select>
+              <button type="button" onclick="resetMarketFilters()" class="btn btn-secondary">Reset Filter</button>
+            </div>
+
+            <!-- Market Grid -->
+            <div id="sparePartsGrid" class="grid-2"></div>
+          </div>
+
+          <!-- TAB 4: ONLINE DIAGRAM & SCHEMATIC SEARCH -->
+          <div id="tabDiagram" class="dash-tab-panel hidden stack-md">
+            <div class="card stack-md">
+              <div>
+                <h2 style="margin:0;font-size:18px;font-weight:700;color:#111827;">📐 Online Circuit Diagram & Schematic Search</h2>
+                <p class="muted" style="margin:3px 0 0;">Model number, Board code (උදා: TP.V56.PB816), IC number හෝ Inverter/AC model එක ගහලා online diagram / pinout / service manual search කරන්න.</p>
+              </div>
+
+              <div class="grid-3">
+                <input type="text" id="diagramQueryInput" onkeydown="if(event.key==='Enter') runDiagramSearch()" placeholder="Model / Board / IC ගහන්න (උදා: TP.V56.PB816)" style="grid-column:span 2;" />
+                <button type="button" onclick="runDiagramSearch()" class="btn btn-sky">
+                  🔍 Diagram Search
+                </button>
+              </div>
+
+              <div>
+                <span class="muted" style="display:block;margin-bottom:6px;font-weight:600;">ඉක්මන් Search Samples:</span>
+                <div class="row-gap">
+                  <button type="button" onclick="quickDiagramQuery('TP.V56.PB816 schematic diagram')" class="btn btn-secondary">TV Board TP.V56.PB816</button>
+                  <button type="button" onclick="quickDiagramQuery('OB3350CP pinout datasheet circuit')" class="btn btn-secondary">Backlight IC OB3350CP</button>
+                  <button type="button" onclick="quickDiagramQuery('12V 24V inverter circuit diagram')" class="btn btn-secondary">Inverter Circuit Diagram</button>
+                  <button type="button" onclick="quickDiagramQuery('split AC inverter PCB wiring diagram')" class="btn btn-secondary">AC PCB Wiring</button>
+                </div>
+              </div>
+
+              <div id="diagramSearchLinks" class="grid-3"></div>
+            </div>
+
+            <div class="card stack-sm">
+              <h3 style="margin:0;font-size:15px;font-weight:700;color:#ea580c;">📂 අපේ Database එකේ තියෙන ගැළපෙන Repair Photos & Notes</h3>
+              <div id="diagramMatchedRepairs" class="grid-2"></div>
+            </div>
+          </div>
+
+          <!-- TAB 5: IC & COMPONENT LOOKUP -->
+          <div id="tabParts" class="dash-tab-panel hidden stack-md">
+            <div class="card stack-md">
+              <div>
+                <h2 style="margin:0;font-size:18px;font-weight:700;color:#111827;">🔢 IC, SMD Code & Component Lookup</h2>
+                <p class="muted" style="margin:3px 0 0;">Capacitor value, MOSFET/IC part number හෝ error code එකක් ගහලා technicians ලා replace කරපු කෑලි සොයාගන්න.</p>
+              </div>
+              <input type="text" id="partLookupInput" oninput="renderPartLookup()" placeholder="උදා: 47uF, 1117, MOSFET, relay, thermistor, E3..." />
+              <div id="partLookupResults" class="stack-sm"></div>
+            </div>
+          </div>
+
+          <!-- TAB 6: SAVED / BOOKMARKED REPAIRS -->
+          <div id="tabSaved" class="dash-tab-panel hidden stack-md">
+            <div class="card stack-md">
+              <div>
+                <h2 style="margin:0;font-size:18px;font-weight:700;color:#111827;">📌 Saved Repair Bookmarks</h2>
+                <p class="muted" style="margin:3px 0 0;">ඔබ Bookmark කරගත් වැදගත් repair records මෙහි පෙන්වයි.</p>
+              </div>
+              <div id="savedRepairsGrid" class="grid-2"></div>
+            </div>
+          </div>
+
+          <!-- TAB 7: MY MEMBERSHIP & SLIP RENEWAL -->
+          <div id="tabMembership" class="dash-tab-panel hidden" style="max-width:580px;">
+            <div class="card stack-md">
+              <h2 style="margin:0;font-size:18px;font-weight:700;color:#111827;">💳 My Membership & Rs. 100 Renewal</h2>
+              <div class="info-box stack-sm">
+                <div class="row-between">
+                  <span class="muted">Member Name:</span>
+                  <strong id="memInfoName"></strong>
+                </div>
+                <div class="row-between">
+                  <span class="muted">Member ID:</span>
+                  <strong id="memInfoId" style="font-family:monospace;color:#ea580c;"></strong>
+                </div>
+                <div class="row-between">
+                  <span class="muted">Access PIN:</span>
+                  <strong id="memInfoPin" style="font-family:monospace;letter-spacing:2px;color:#15803d;"></strong>
+                </div>
+                <div class="row-between">
+                  <span class="muted">Sampath Bank Acc:</span>
+                  <strong style="font-family:monospace;">1168 5705 9243 (I. M. A. S. Kumara)</strong>
+                </div>
+              </div>
+              <p class="muted" style="margin:0;">දින 30ක සාමාජික කාලය අවසන් වන විට හෝ අලුත් slip එකක් යැවීමට අවශ්‍ය නම් Payment Gate වෙත ගොස් slip එක upload කරන්න.</p>
+              <button type="button" onclick="showSection('paymentGateSection')" class="btn btn-orange btn-block">
+                Upload New Rs. 100 Payment Slip
+              </button>
+            </div>
+          </div>
+
+          <!-- TAB 8: ADMIN PANEL (ADMIN ONLY) -->
+          <div id="tabAdmin" class="dash-tab-panel hidden stack-md">
+            <div class="card stack-sm">
+              <h3 style="margin:0;font-size:16px;font-weight:700;color:#b45309;">💳 Pending Rs. 100 Subscription Payments (30 Days)</h3>
+              <div id="adminPaymentsList" class="stack-sm"></div>
+            </div>
+
+            <div class="card stack-md">
+              <div class="row-between">
+                <div>
+                  <h3 style="margin:0;font-size:16px;font-weight:700;color:#0369a1;">📋 All Member Posts Monitor (Repairs, For Sale & Wanted)</h3>
+                  <p class="muted" style="margin:2px 0 0;">සියලුම Repair Records, For Sale Ads, සහ Wanted Requests මෙතනින් Admin ට පෙනේ.</p>
+                </div>
+                <select id="adminPostTypeFilter" onchange="renderAdminAllPosts()" style="max-width:240px;">
+                  <option value="ALL">All Posts (Repairs + For Sale + Wanted)</option>
+                  <option value="REPAIR">Repair Database Records</option>
+                  <option value="SELL">For Sale Ads (විකිණීමට)</option>
+                  <option value="WANTED">Wanted Requests (ඕනෑ කරන)</option>
+                </select>
+              </div>
+              <div id="adminAllPostsList" class="stack-sm"></div>
+            </div>
+
+            <div class="card stack-sm">
+              <h3 style="margin:0;font-size:16px;font-weight:700;color:#15803d;">👥 Members, ID Numbers, PINs & Deactivate Control</h3>
+              <p class="muted" style="margin:0;">දින 30 අවසන් වූ විට automatically expire වේ; Admin ට ඕනෑම වේලාවක Deactivate හෝ Activate (30D) කළ හැක.</p>
+              <div id="adminUsersList" style="overflow-x:auto;"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Image Zoom Modal -->
+  <div id="imageModal" onclick="closeImageModal()" class="modal-bg hidden">
+    <div class="modal-inner" onclick="event.stopPropagation()">
+      <div class="row-between" style="margin-bottom:8px;">
+        <span style="color:#ffffff;font-size:12px;font-weight:600;">Image Preview</span>
+        <button type="button" onclick="closeImageModal()" class="btn btn-secondary">✕ Close</button>
+      </div>
+      <img id="modalImgSrc" src="" alt="Preview" class="modal-img" />
+    </div>
+  </div>
+
+  <script>
+    if (!firebaseConfig.databaseURL && firebaseConfig.projectId) {
+      firebaseConfig.databaseURL = `https://${firebaseConfig.projectId}-default-rtdb.firebaseio.com`;
+    }
+
+    let useFallbackStorage = false;
+    let auth = null, db = null;
+    let currentUser = null;
+    let currentUserProfile = null;
+    let isRegisteringFlow = false;
+    let allRepairs = [];
+    let allSpareParts = [];
+    let savedRepairIds = JSON.parse(localStorage.getItem("sl_tech_saved_repairs") || "[]");
+
+    function showBannerNotice(msg, isWarning = true) {
+      const banner = document.getElementById("firebaseNoticeBanner");
+      banner.innerHTML = msg;
+      banner.style.background = isWarning ? "#fff7ed" : "#fef2f2";
+      banner.style.borderColor = isWarning ? "#fed7aa" : "#fecaca";
+      banner.style.color = isWarning ? "#9a3412" : "#991b1b";
+      banner.classList.remove("hidden");
+    }
+
+    function hideBannerNotice() {
+      document.getElementById("firebaseNoticeBanner").classList.add("hidden");
+    }
+
+    function isAdminUser(prof = currentUserProfile) {
+      if (!prof) return false;
+      const emailMatch = (prof.email || "").toLowerCase() === ADMIN_CREDENTIALS.email.toLowerCase();
+      return prof.role === "admin" || emailMatch;
+    }
+
+    function isSubscriptionActive(prof) {
+      if (!prof) return false;
+      if (isAdminUser(prof)) return true;
+      const now = Date.now();
+      return prof.subStatus === "active" && Number(prof.subExpiry || 0) > now;
+    }
+
+    function syncAdminAccessUI() {
+      const adminAllowed = isAdminUser();
+      const adminBtn = document.getElementById("btnTabAdmin");
+      const adminPanel = document.getElementById("tabAdmin");
+
+      if (!adminAllowed) {
+        adminBtn.classList.add("hidden");
+        adminPanel.classList.add("hidden");
+      } else {
+        adminBtn.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("displayAccNo").textContent = BANK_DETAILS.accountNumber;
+    document.getElementById("displayBankName").textContent = BANK_DETAILS.bankName;
+    document.getElementById("displayAccHolder").textContent = BANK_DETAILS.accountHolder;
+
+    initDemoData();
+
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      auth = firebase.auth();
+      db = firebase.database();
+
+      db.ref(".info/connected").on("value", (snap) => {
+        if (snap.val() === true) {
+          hideBannerNotice();
+        }
+      });
+
+      auth.onAuthStateChanged(async (user) => {
+        if (isRegisteringFlow) return;
+        if (user) {
+          currentUser = user;
+          await loadUserProfile(user.uid);
+        } else if (!currentUserProfile) {
+          showSection("authSection");
+        }
+      });
+    } catch (err) {
+      useFallbackStorage = true;
+      showBannerNotice("⚠️ <strong>Local Fallback Mode:</strong> Firebase සම්බන්ධ වීමට නොහැකි වූ බැවින් දත්ත Browser එකේ save වේ.");
+    }
+
+    // Periodic 30-day expiry & manual admin deactivation check
+    setInterval(async () => {
+      if (!currentUserProfile || isAdminUser()) return;
+      const now = Date.now();
+      if (currentUserProfile.subStatus === "active" && Number(currentUserProfile.subExpiry || 0) <= now) {
+        currentUserProfile.subStatus = "expired";
+        if (!useFallbackStorage && db && currentUser && currentUser.uid) {
+          try {
+            await db.ref("repair_hub/users/" + currentUser.uid + "/subStatus").set("expired");
+          } catch (_) {}
+        }
+        routeUserBySubscription();
+      }
+    }, 60000);
+
+    // =========================================================================
+    // BUILT-IN ADMIN PROFILE & ID/PIN GENERATORS
+    // =========================================================================
+    function buildAdminProfile() {
+      return {
+        memberId: "ADM-0001",
+        accessPin: "999999",
+        name: ADMIN_CREDENTIALS.name,
+        phone: ADMIN_CREDENTIALS.phone,
+        city: ADMIN_CREDENTIALS.city,
+        email: ADMIN_CREDENTIALS.email.toLowerCase(),
+        role: "admin",
+        subStatus: "active",
+        subExpiry: Date.now() + 3650 * 86400000,
+        createdAt: Date.now()
+      };
+    }
+
+    function generateMemberId(isAdmin) {
+      if (isAdmin) return "ADM-0001";
+      const randNum = Math.floor(1000 + Math.random() * 9000);
+      return `TECH-${randNum}`;
+    }
+
+    function generateAccessPin() {
+      return String(Math.floor(100000 + Math.random() * 900000));
+    }
+
+    function detachRealtimeListeners() {
+      if (!db) return;
+      try {
+        db.ref("repair_hub/repairs").off();
+        db.ref("repair_hub/spares").off();
+        db.ref("repair_hub/payments").off();
+        db.ref("repair_hub/users").off();
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // IMAGE COMPRESSION (SAVES DIRECTLY TO REALTIME DB — NO BLAZE PLAN NEEDED)
+    // =========================================================================
+    function compressImage(file, maxWidth = 760, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith("image/")) {
+          return reject(new Error("කරුණාකර වලංගු image ෆයිල් එකක් තෝරන්න."));
+        }
+        if (file.size > 15 * 1024 * 1024) {
+          return reject(new Error("Image size එක 15MB ට වඩා අඩු විය යුතුයි."));
+        }
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = (event) => {
+          const img = new Image();
+          img.src = event.target.result;
+          img.onload = () => {
+            const canvas = document.createElement("canvas");
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+        };
+        reader.onerror = reject;
+      });
+    }
+
+    async function uploadImageFile(file) {
+      return await compressImage(file);
+    }
+
+    // =========================================================================
+    // AUTHENTICATION HANDLERS
+    // =========================================================================
+    function switchAuthTab(tab) {
+      document.getElementById("pinLoginForm").classList.toggle("hidden", tab !== "pin");
+      document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
+      document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
+
+      document.getElementById("tabPinLoginBtn").className = tab === "pin" ? "auth-tab active" : "auth-tab";
+      document.getElementById("tabLoginBtn").className = tab === "login" ? "auth-tab active" : "auth-tab";
+      document.getElementById("tabRegBtn").className = tab === "register" ? "auth-tab active" : "auth-tab";
+    }
+
+    async function handlePinLogin(e) {
+      e.preventDefault();
+      const memberId = document.getElementById("loginMemberId").value.trim().toUpperCase();
+      const pin = document.getElementById("loginPinCode").value.trim();
+      const btn = document.getElementById("pinLoginSubmitBtn");
+
+      btn.disabled = true;
+      btn.textContent = "Verifying ID & PIN...";
+
+      try {
+        let matchedEntry = null;
+
+        if (useFallbackStorage || !db) {
+          const users = JSON.parse(localStorage.getItem("demo_users") || "{}");
+          for (const [uid, u] of Object.entries(users)) {
+            if ((u.memberId || "").toUpperCase() === memberId) {
+              matchedEntry = { uid, profile: u };
+              break;
+            }
+          }
+        } else {
+          const snap = await db.ref("repair_hub/users")
+            .orderByChild("memberId")
+            .equalTo(memberId)
+            .once("value");
+          const val = snap.val();
+          if (val) {
+            const firstKey = Object.keys(val)[0];
+            matchedEntry = { uid: firstKey, profile: val[firstKey] };
+          }
+        }
+
+        if (!matchedEntry) {
+          return alert("මෙම Member ID එක හමු නොවීය.");
+        }
+
+        const prof = matchedEntry.profile;
+        if (!prof.accessPin || prof.accessPin !== pin) {
+          return alert("PIN අංකය වැරදියි! Admin approve කළ PIN එක නිවැරදිව ඇතුළත් කරන්න.");
+        }
+
+        if (!isAdminUser(prof) && !isSubscriptionActive(prof)) {
+          const nextStatus = prof.subStatus === "deactivated" ? "deactivated" : "expired";
+          prof.subStatus = nextStatus;
+          if (!useFallbackStorage && db) {
+            await db.ref("repair_hub/users/" + matchedEntry.uid + "/subStatus").set(nextStatus);
+          }
+          currentUser = { uid: matchedEntry.uid, email: prof.email };
+          currentUserProfile = prof;
+          alert(
+            nextStatus === "deactivated"
+              ? "ඔබගේ ගිණුම Admin විසින් Deactivate කර ඇත. නැවත සක්‍රීය කරගැනීමට Rs. 100 slip එක submit කරන්න."
+              : "ඔබගේ දින 30 සාමාජික කාලය අවසන් වී ඇත. නැවත active වීමට Rs. 100 slip එක submit කරන්න."
+          );
+          routeUserBySubscription();
+          return;
+        }
+
+        currentUser = { uid: matchedEntry.uid, email: prof.email };
+        currentUserProfile = prof;
+        routeUserBySubscription();
+      } catch (err) {
+        alert("PIN Login Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ID + PIN මගින් Login වන්න";
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const btn = document.getElementById("regSubmitBtn");
+      const name = document.getElementById("regName").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const city = document.getElementById("regCity").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const password = document.getElementById("regPassword").value;
+      const isAdmin = email === ADMIN_CREDENTIALS.email.toLowerCase();
+
+      const profile = isAdmin ? buildAdminProfile() : {
+        memberId: generateMemberId(false),
+        accessPin: "",
+        name, phone, city, email,
+        role: "tech",
+        subStatus: "unpaid",
+        subExpiry: 0,
+        createdAt: Date.now()
+      };
+
+      isRegisteringFlow = true;
+      btn.disabled = true;
+      btn.textContent = "Creating Account...";
+
+      try {
+        if (useFallbackStorage || !auth || !db) {
+          const users = JSON.parse(localStorage.getItem("demo_users") || "{}");
+          const uid = "demo_" + Date.now();
+          users[uid] = { uid, password, ...profile };
+          localStorage.setItem("demo_users", JSON.stringify(users));
+          currentUser = { uid, email };
+          currentUserProfile = users[uid];
+          document.getElementById("registerForm").reset();
+          alert(`Register සාර්ථකයි! ඔබගේ Member ID: ${profile.memberId}`);
+          routeUserBySubscription();
+          return;
+        }
+
+        const cred = await auth.createUserWithEmailAndPassword(email, password);
+        await db.ref("repair_hub/users/" + cred.user.uid).set(profile);
+        currentUser = cred.user;
+        currentUserProfile = profile;
+        document.getElementById("registerForm").reset();
+        alert(`Register සාර්ථකයි! ඔබගේ Member ID: ${profile.memberId}`);
+        routeUserBySubscription();
+      } catch (err) {
+        alert("Registration Error: " + err.message);
+      } finally {
+        isRegisteringFlow = false;
+        btn.disabled = false;
+        btn.textContent = "ගිණුම සාදන්න (Register)";
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const btn = document.getElementById("loginSubmitBtn");
+
+      const isAdminMatch =
+        email === ADMIN_CREDENTIALS.email.toLowerCase() &&
+        password === ADMIN_CREDENTIALS.password;
+
+      if (useFallbackStorage || !auth || !db) {
+        if (isAdminMatch) {
+          const adminProf = buildAdminProfile();
+          currentUser = { uid: "admin_master", email };
+          currentUserProfile = adminProf;
+          routeUserBySubscription();
+          return;
+        }
+        const users = JSON.parse(localStorage.getItem("demo_users") || "{}");
+        const found = Object.values(users).find(u => u.email === email && u.password === password);
+        if (!found) return alert("Email හෝ Password වැරදියි.");
+        if (!isAdminUser(found) && !isSubscriptionActive(found)) {
+          found.subStatus = found.subStatus === "deactivated" ? "deactivated" : "expired";
+        }
+        currentUser = { uid: found.uid, email: found.email };
+        currentUserProfile = found;
+        routeUserBySubscription();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Logging in...";
+      try {
+        await auth.signInWithEmailAndPassword(email, password);
+      } catch (err) {
+        if (isAdminMatch && (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential")) {
+          try {
+            const cred = await auth.createUserWithEmailAndPassword(email, password);
+            const adminProf = buildAdminProfile();
+            await db.ref("repair_hub/users/" + cred.user.uid).set(adminProf);
+            currentUser = cred.user;
+            currentUserProfile = adminProf;
+            routeUserBySubscription();
+          } catch (createErr) {
+            alert("Admin Setup Error: " + createErr.message);
+          }
+        } else {
+          alert("Login Error: " + err.message);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Login වන්න";
+      }
+    }
+
+    function logoutUser() {
+      detachRealtimeListeners();
+      currentUser = null;
+      currentUserProfile = null;
+      document.getElementById("navUserArea").classList.add("hidden");
+      document.getElementById("mobileSidebarBtn").classList.add("hidden");
+      document.getElementById("btnTabAdmin").classList.add("hidden");
+      document.getElementById("tabAdmin").classList.add("hidden");
+      showSection("authSection");
+      if (!useFallbackStorage && auth && auth.currentUser) {
+        auth.signOut();
+      }
+    }
+
+    async function loadUserProfile(uid) {
+      try {
+        const snap = await db.ref("repair_hub/users/" + uid).once("value");
+        let prof = snap.val();
+
+        if (!prof && currentUser && currentUser.email.toLowerCase() === ADMIN_CREDENTIALS.email.toLowerCase()) {
+          prof = buildAdminProfile();
+          await db.ref("repair_hub/users/" + uid).set(prof);
+        }
+
+        if (prof && !isAdminUser(prof) && prof.subStatus === "active" && Number(prof.subExpiry || 0) <= Date.now()) {
+          prof.subStatus = "expired";
+          await db.ref("repair_hub/users/" + uid + "/subStatus").set("expired");
+        }
+
+        currentUserProfile = prof;
+        if (currentUserProfile && !currentUserProfile.memberId) {
+          currentUserProfile.memberId = generateMemberId(currentUserProfile.role === "admin");
+          await db.ref("repair_hub/users/" + uid + "/memberId").set(currentUserProfile.memberId);
+        }
+        routeUserBySubscription();
+      } catch (err) {
+        alert("Database Read Error: " + err.message);
+      }
+    }
+
+    // =========================================================================
+    // SUBSCRIPTION GATE & ROUTING
+    // =========================================================================
+    function routeUserBySubscription() {
+      if (!currentUserProfile) return showSection("authSection");
+
+      syncAdminAccessUI();
+      document.getElementById("navUserArea").classList.remove("hidden");
+      document.getElementById("navUserName").textContent = currentUserProfile.name || "";
+      if (currentUserProfile.phone) {
+        if (!document.getElementById("sparePhone").value) {
+          document.getElementById("sparePhone").value = currentUserProfile.phone;
+        }
+        if (!document.getElementById("wantedPhone").value) {
+          document.getElementById("wantedPhone").value = currentUserProfile.phone;
+        }
+      }
+
+      const idBadge = document.getElementById("navMemberIdBadge");
+      idBadge.textContent = currentUserProfile.memberId || "";
+      idBadge.classList.toggle("hidden", !currentUserProfile.memberId);
+
+      const badge = document.getElementById("navSubBadge");
+      const now = Date.now();
+      const adminAllowed = isAdminUser();
+      const active = isSubscriptionActive(currentUserProfile);
+
+      if (active) {
+        badge.textContent = adminAllowed ? "ADMIN" : "ACTIVE (30D)";
+        badge.className = "pill pill-emerald";
+        document.getElementById("mobileSidebarBtn").classList.remove("hidden");
+
+        document.getElementById("memInfoName").textContent = currentUserProfile.name || "-";
+        document.getElementById("memInfoId").textContent = currentUserProfile.memberId || "-";
+        document.getElementById("memInfoPin").textContent = currentUserProfile.accessPin || "-";
+
+        updateSavedBadge();
+        showSection("dashboardSection");
+        loadRepairsFeed();
+        loadSparePartsFeed();
+
+        if (!adminAllowed) {
+          const daysLeft = Math.max(0, Math.ceil(((currentUserProfile.subExpiry || 0) - now) / 86400000));
+          document.getElementById("memberPinBanner").classList.remove("hidden");
+          document.getElementById("dashMemberId").textContent = currentUserProfile.memberId || "-";
+          document.getElementById("dashMemberPin").textContent = currentUserProfile.accessPin || "------";
+          document.getElementById("subExpiryInfo").textContent = `${daysLeft} / ${MEMBERSHIP_DAYS} days left`;
+        } else {
+          document.getElementById("memberPinBanner").classList.add("hidden");
+          loadAdminData();
+        }
+      } else {
+        const isPending = currentUserProfile.subStatus === "pending";
+        const isDeactivatedOrExpired = !isPending && (
+          currentUserProfile.subStatus === "deactivated" ||
+          currentUserProfile.subStatus === "expired" ||
+          (currentUserProfile.subExpiry || 0) > 0
+        );
+        badge.textContent = isPending
+          ? "PENDING APPROVAL"
+          : (currentUserProfile.subStatus === "deactivated" ? "DEACTIVATED" : "EXPIRED / PAYMENT REQ");
+        badge.className = isPending ? "pill pill-amber" : "pill pill-rose";
+        document.getElementById("gateMemberId").textContent = currentUserProfile.memberId || "";
+        document.getElementById("pendingPaymentAlert").classList.toggle("hidden", !isPending);
+        document.getElementById("deactivatedAlert").classList.toggle("hidden", !isDeactivatedOrExpired);
+        showSection("paymentGateSection");
+      }
+    }
+
+    function showSection(id) {
+      ["authSection", "paymentGateSection", "dashboardSection"].forEach(sec => {
+        document.getElementById(sec).classList.toggle("hidden", sec !== id);
+      });
+    }
+
+    function copyBankAcc() {
+      navigator.clipboard.writeText(BANK_DETAILS.accountNumber.replace(/\s+/g, ""));
+      alert("Sampath Bank Account Number (" + BANK_DETAILS.accountNumber + ") Copy විය!");
+    }
+
+    function copyMemberCredentials() {
+      const txt = `Member ID: ${currentUserProfile.memberId} | PIN: ${currentUserProfile.accessPin}`;
+      navigator.clipboard.writeText(txt);
+      alert("Member ID & PIN Copy විය!");
+    }
+
+    async function submitPaymentSlip(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitPayBtn");
+      btn.disabled = true;
+      btn.textContent = "Uploading Slip...";
+
+      try {
+        const refNo = document.getElementById("payRefNo").value.trim();
+        const file = document.getElementById("paySlipFile").files[0];
+        const slipUrl = await uploadImageFile(file);
+
+        const payRecord = {
+          id: "pay_" + Date.now(),
+          uid: currentUser.uid,
+          memberId: currentUserProfile.memberId,
+          userName: currentUserProfile.name,
+          userPhone: currentUserProfile.phone,
+          refNo,
+          slipUrl,
+          amount: 100,
+          validityDays: MEMBERSHIP_DAYS,
+          status: "pending",
+          createdAt: Date.now()
+        };
+
+        if (useFallbackStorage || !db) {
+          const pays = JSON.parse(localStorage.getItem("demo_payments") || "[]");
+          pays.unshift(payRecord);
+          localStorage.setItem("demo_payments", JSON.stringify(pays));
+
+          const users = JSON.parse(localStorage.getItem("demo_users") || "{}");
+          if (users[currentUser.uid]) {
+            users[currentUser.uid].subStatus = "pending";
+            localStorage.setItem("demo_users", JSON.stringify(users));
+          }
+          currentUserProfile.subStatus = "pending";
+        } else {
+          await db.ref("repair_hub/payments/" + payRecord.id).set(payRecord);
+          await db.ref("repair_hub/users/" + currentUser.uid + "/subStatus").set("pending");
+          currentUserProfile.subStatus = "pending";
+        }
+
+        document.getElementById("payRefNo").value = "";
+        document.getElementById("paySlipFile").value = "";
+        alert("Payment slip එක සාර්ථකව යොමු කළා! Admin අනුමත කළ පසු දින 30කට active වී PIN එකක් generate වේ.");
+        routeUserBySubscription();
+      } catch (err) {
+        alert("Upload Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Payment Slip එක Submit කරන්න";
+      }
+    }
+
+    // =========================================================================
+    // LEFT SIDEBAR NAVIGATION & MOBILE TOGGLE
+    // =========================================================================
+    function toggleMobileSidebar() {
+      const sb = document.getElementById("leftSidebar");
+      sb.classList.toggle("hidden");
+    }
+
+    function switchDashTab(tab) {
+      if (tab === "admin" && !isAdminUser()) {
+        alert("Admin Panel access is restricted to Admin only.");
+        tab = "feed";
+      }
+
+      const panelMap = {
+        feed: "tabFeed",
+        add: "tabAdd",
+        market: "tabMarket",
+        diagram: "tabDiagram",
+        parts: "tabParts",
+        saved: "tabSaved",
+        membership: "tabMembership",
+        admin: "tabAdmin"
+      };
+
+      Object.values(panelMap).forEach(panelId => {
+        document.getElementById(panelId).classList.add("hidden");
+      });
+      if (panelMap[tab]) {
+        document.getElementById(panelMap[tab]).classList.remove("hidden");
+      }
+
+      const adminAllowed = isAdminUser();
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        const isCurrent = btn.getAttribute("data-tab") === tab;
+        if (btn.id === "btnTabAdmin") {
+          if (!adminAllowed) {
+            btn.classList.add("hidden");
+            return;
+          }
+          btn.className = isCurrent ? "nav-btn admin-btn active" : "nav-btn admin-btn";
+          return;
+        }
+        btn.className = isCurrent ? "nav-btn active" : "nav-btn";
+      });
+
+      if (tab === "market") loadSparePartsFeed();
+      if (tab === "saved") renderSavedRepairs();
+      if (tab === "parts") renderPartLookup();
+      if (tab === "diagram") runDiagramSearch();
+      if (tab === "admin" && adminAllowed) loadAdminData();
+
+      if (window.innerWidth < 1024) {
+        document.getElementById("leftSidebar").classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // PCB & SPARE PARTS BUY / SELL + WANTED REQUEST MARKETPLACE
+    // =========================================================================
+    function toggleMarketForm(mode) {
+      const sellForm = document.getElementById("sparePostForm");
+      const wantedForm = document.getElementById("wantedPostForm");
+      if (mode === "sell") {
+        sellForm.classList.toggle("hidden");
+        wantedForm.classList.add("hidden");
+      } else {
+        wantedForm.classList.toggle("hidden");
+        sellForm.classList.add("hidden");
+      }
+    }
+
+    function resetRepairFilters() {
+      document.getElementById("searchInput").value = "";
+      document.getElementById("filterType").value = "ALL";
+      document.getElementById("filterCategory").value = "ALL";
+      renderRepairs();
+    }
+
+    function resetMarketFilters() {
+      document.getElementById("spareSearchInput").value = "";
+      document.getElementById("marketModeFilter").value = "ALL";
+      document.getElementById("spareFilterType").value = "ALL";
+      renderSpareParts();
+    }
+
+    async function submitSparePart(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitSpareBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing Ad...";
+
+      try {
+        const file = document.getElementById("spareImageFile").files[0];
+        const imageUrl = await uploadImageFile(file);
+
+        const item = {
+          id: "spare_" + Date.now(),
+          listingType: "SELL",
+          sellerUid: currentUser.uid,
+          sellerMemberId: currentUserProfile.memberId || "",
+          sellerName: currentUserProfile.name,
+          sellerCity: currentUserProfile.city || "",
+          partType: document.getElementById("spareType").value,
+          condition: document.getElementById("spareCondition").value,
+          price: Number(document.getElementById("sparePrice").value || 0),
+          title: document.getElementById("spareTitle").value.trim(),
+          phone: document.getElementById("sparePhone").value.trim(),
+          description: document.getElementById("spareDesc").value.trim(),
+          imageUrl,
+          sold: false,
+          createdAt: Date.now()
+        };
+
+        if (useFallbackStorage || !db) {
+          const list = JSON.parse(localStorage.getItem("demo_spares") || "[]");
+          list.unshift(item);
+          localStorage.setItem("demo_spares", JSON.stringify(list));
+          loadSparePartsFeed();
+        } else {
+          await db.ref("repair_hub/spares/" + item.id).set(item);
+        }
+
+        document.getElementById("sparePrice").value = "";
+        document.getElementById("spareTitle").value = "";
+        document.getElementById("spareDesc").value = "";
+        document.getElementById("spareImageFile").value = "";
+        document.getElementById("sparePostForm").classList.add("hidden");
+        alert("For-Sale Ad එක සාර්ථකව Publish විය!");
+      } catch (err) {
+        alert("Spare Part Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish For-Sale Ad";
+      }
+    }
+
+    async function submitWantedRequest(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitWantedBtn");
+      btn.disabled = true;
+      btn.textContent = "Publishing Request...";
+
+      try {
+        const rawBudget = document.getElementById("wantedBudget").value;
+        const reqItem = {
+          id: "wanted_" + Date.now(),
+          listingType: "WANTED",
+          sellerUid: currentUser.uid,
+          sellerMemberId: currentUserProfile.memberId || "",
+          sellerName: currentUserProfile.name,
+          sellerCity: currentUserProfile.city || "",
+          partType: document.getElementById("wantedType").value,
+          condition: "Wanted Request",
+          price: rawBudget ? Number(rawBudget) : null,
+          title: document.getElementById("wantedTitle").value.trim(),
+          phone: document.getElementById("wantedPhone").value.trim(),
+          description: document.getElementById("wantedDesc").value.trim(),
+          imageUrl: "",
+          sold: false,
+          createdAt: Date.now()
+        };
+
+        if (useFallbackStorage || !db) {
+          const list = JSON.parse(localStorage.getItem("demo_spares") || "[]");
+          list.unshift(reqItem);
+          localStorage.setItem("demo_spares", JSON.stringify(list));
+          loadSparePartsFeed();
+        } else {
+          await db.ref("repair_hub/spares/" + reqItem.id).set(reqItem);
+        }
+
+        document.getElementById("wantedBudget").value = "";
+        document.getElementById("wantedTitle").value = "";
+        document.getElementById("wantedDesc").value = "";
+        document.getElementById("wantedPostForm").classList.add("hidden");
+        alert("Wanted Request එක සාර්ථකව Publish විය!");
+      } catch (err) {
+        alert("Wanted Request Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Publish Wanted Request";
+      }
+    }
+
+    function normalizeListingType(item) {
+      const raw = String(item.listingType || "").toUpperCase();
+      if (raw === "WANTED" || String(item.id || "").startsWith("wanted_")) {
+        return "WANTED";
+      }
+      return "SELL";
+    }
+
+    function loadSparePartsFeed() {
+      if (useFallbackStorage || !db) {
+        allSpareParts = JSON.parse(localStorage.getItem("demo_spares") || "[]");
+        document.getElementById("marketCountBadge").textContent = allSpareParts.length;
+        renderSpareParts();
+        if (isAdminUser()) renderAdminAllPosts();
+        return;
+      }
+      db.ref("repair_hub/spares").off();
+      db.ref("repair_hub/spares").on("value", snap => {
+        const data = snap.val() || {};
+        allSpareParts = Object.values(data).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        document.getElementById("marketCountBadge").textContent = allSpareParts.length;
+        renderSpareParts();
+        if (isAdminUser()) renderAdminAllPosts();
+      });
+    }
+
+    function renderSpareParts() {
+      const q = (document.getElementById("spareSearchInput").value || "").toLowerCase().trim();
+      const modeFilter = document.getElementById("marketModeFilter").value;
+      const typeFilter = document.getElementById("spareFilterType").value;
+
+      const filtered = allSpareParts.filter(p => {
+        const mode = normalizeListingType(p);
+        const matchMode = modeFilter === "ALL" || mode === modeFilter;
+        const matchType = typeFilter === "ALL" || p.partType === typeFilter;
+        const hay = `${p.title} ${p.partType} ${p.condition} ${p.description} ${p.sellerName} ${p.sellerCity} ${p.phone}`.toLowerCase();
+        const matchQ = !q || hay.includes(q);
+        return matchMode && matchType && matchQ;
+      });
+
+      const grid = document.getElementById("sparePartsGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="card-sm muted" style="grid-column:1/-1;text-align:center;padding:28px;">ගැළපෙන PCB / Spare Parts ads හෝ Wanted requests හමු නොවීය.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const isWanted = normalizeListingType(p) === "WANTED";
+        const canManage = currentUserProfile && (
+          isAdminUser() ||
+          (currentUser && p.sellerUid === currentUser.uid)
+        );
+        const cleanPhone = String(p.phone || "").replace(/\D+/g, "");
+        const waPhone = cleanPhone.startsWith("0") ? "94" + cleanPhone.slice(1) : cleanPhone;
+
+        const priceLabel = isWanted
+          ? (p.price ? `Budget: ~Rs. ${Number(p.price).toLocaleString()}` : "WANTED")
+          : `Rs. ${Number(p.price || 0).toLocaleString()}`;
+
+        const waMsg = isWanted
+          ? `Hi, SL Tech Hub එකේ දැකපු Wanted Request (${p.title}) සඳහා මා ළඟ part එක තියෙනවා.`
+          : `Hi, SL Tech Hub එකේ දැකපු ${p.title} ගැන අහන්න කතා කළේ.`;
+
+        return `
+          <article class="post-card" style="${p.sold ? 'opacity:0.78;' : ''}">
+            <div>
+              ${!isWanted && p.imageUrl ? `
+                <div class="post-thumb-wrap" onclick="openImageModal('${encodeURIComponent(p.imageUrl)}')">
+                  <img src="${escapeAttr(p.imageUrl)}" alt="${escapeAttr(p.title)}" class="post-thumb" />
+                  <span class="pill pill-orange" style="position:absolute;top:10px;left:10px;">
+                    FOR SALE • ${escapeHtml(p.partType)} • ${escapeHtml(p.condition)}
+                  </span>
+                  ${p.sold ? `<span class="pill pill-rose" style="position:absolute;top:10px;right:10px;">SOLD</span>` : ''}
+                  <span class="pill" style="position:absolute;bottom:10px;right:10px;background:rgba(17,24,39,0.78);color:#fff;">🔍 Zoom Photo</span>
+                </div>
+              ` : `
+                <div class="row-between" style="padding:14px 15px 0;">
+                  <span class="pill pill-sky">🙋 WANTED • ${escapeHtml(p.partType)}</span>
+                  ${p.sold ? `<span class="pill pill-emerald">FULFILLED</span>` : `<span class="pill pill-amber">OPEN</span>`}
+                </div>
+              `}
+
+              <div class="post-body">
+                <div class="row-between" style="align-items:flex-start;">
+                  <h3 style="margin:0;font-size:15px;font-weight:700;color:#111827;">${escapeHtml(p.title)}</h3>
+                  <span class="pill ${isWanted ? 'pill-sky' : 'pill-orange'}" style="font-size:12px;">${priceLabel}</span>
+                </div>
+
+                <div class="info-box">${escapeHtml(p.description)}</div>
+
+                <div class="row-gap">
+                  <a href="tel:${escapeAttr(p.phone)}" class="btn ${isWanted ? 'btn-sky' : 'btn-orange'}" style="padding:6px 12px;font-size:12px;">
+                    📞 Call: ${escapeHtml(p.phone)}
+                  </a>
+                  ${waPhone ? `
+                    <a href="https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                      💬 WhatsApp
+                    </a>
+                  ` : ''}
+                  <button type="button" onclick="copyTextValue('${escapeAttr(p.phone)}', 'Phone number copy විය!')" class="btn btn-secondary">
+                    Copy No
+                  </button>
+                </div>
+
+                ${canManage ? `
+                  <div class="row-gap" style="padding-top:8px;border-top:1px solid #e5e7eb;">
+                    <button type="button" onclick="toggleSpareSold('${escapeAttr(p.id)}')" class="btn btn-secondary">
+                      ${isWanted ? (p.sold ? 'Mark Open' : 'Mark Fulfilled') : (p.sold ? 'Mark Available' : 'Mark Sold')}
+                    </button>
+                    <button type="button" onclick="deleteSparePart('${escapeAttr(p.id)}')" class="btn btn-danger">
+                      Delete Post
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="post-footer">
+              <span>🛠️ ${escapeHtml(p.sellerName)} ${p.sellerMemberId ? `[${escapeHtml(p.sellerMemberId)}]` : ""} ${p.sellerCity ? `• ${escapeHtml(p.sellerCity)}` : ""}</span>
+              <span>${new Date(p.createdAt || Date.now()).toLocaleDateString()}</span>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function toggleSpareSold(id) {
+      const target = allSpareParts.find(x => x.id === id);
+      if (!target) return;
+      const nextSold = !target.sold;
+
+      if (useFallbackStorage || !db) {
+        const list = JSON.parse(localStorage.getItem("demo_spares") || "[]");
+        const found = list.find(x => x.id === id);
+        if (found) found.sold = nextSold;
+        localStorage.setItem("demo_spares", JSON.stringify(list));
+        loadSparePartsFeed();
+        return;
+      }
+      await db.ref("repair_hub/spares/" + id + "/sold").set(nextSold);
+    }
+
+    async function deleteSparePart(id) {
+      if (!confirm("මෙම Post එක delete කරන්නද?")) return;
+      if (useFallbackStorage || !db) {
+        const list = JSON.parse(localStorage.getItem("demo_spares") || "[]").filter(x => x.id !== id);
+        localStorage.setItem("demo_spares", JSON.stringify(list));
+        loadSparePartsFeed();
+        return;
+      }
+      await db.ref("repair_hub/spares/" + id).remove();
+    }
+
+    async function deleteRepairRecord(id) {
+      if (!confirm("මෙම Repair Record එක delete කරන්නද?")) return;
+      if (useFallbackStorage || !db) {
+        const list = JSON.parse(localStorage.getItem("demo_repairs") || "[]").filter(x => x.id !== id);
+        localStorage.setItem("demo_repairs", JSON.stringify(list));
+        loadRepairsFeed();
+        return;
+      }
+      await db.ref("repair_hub/repairs/" + id).remove();
+    }
+
+    function copyTextValue(val, msg) {
+      navigator.clipboard.writeText(val);
+      alert(msg || "Copied!");
+    }
+
+    // =========================================================================
+    // ONLINE DIAGRAM & SCHEMATIC SEARCH
+    // =========================================================================
+    function quickDiagramQuery(q) {
+      document.getElementById("diagramQueryInput").value = q;
+      runDiagramSearch();
+    }
+
+    function runDiagramSearch() {
+      const raw = document.getElementById("diagramQueryInput").value.trim();
+      const q = raw || "TP.V56 schematic diagram";
+      const enc = encodeURIComponent(q);
+
+      const linksBox = document.getElementById("diagramSearchLinks");
+      linksBox.innerHTML = `
+        <a href="https://www.google.com/search?tbm=isch&q=${enc}" target="_blank" rel="noopener noreferrer" class="card-sm" style="text-decoration:none;display:block;">
+          <div style="font-size:14px;font-weight:700;color:#0284c7;">🖼️ Google Diagram Images</div>
+          <p class="muted" style="margin:4px 0 0;">"${escapeHtml(q)}" circuit images බලන්න</p>
+        </a>
+
+        <a href="https://www.google.com/search?q=${encodeURIComponent(q + ' schematic pdf service manual')}" target="_blank" rel="noopener noreferrer" class="card-sm" style="text-decoration:none;display:block;">
+          <div style="font-size:14px;font-weight:700;color:#15803d;">📄 Schematic & Service Manual</div>
+          <p class="muted" style="margin:4px 0 0;">PDF / Schematic docs search කරන්න</p>
+        </a>
+
+        <a href="https://www.google.com/search?q=${encodeURIComponent(q + ' datasheet pinout')}" target="_blank" rel="noopener noreferrer" class="card-sm" style="text-decoration:none;display:block;">
+          <div style="font-size:14px;font-weight:700;color:#ea580c;">🔌 IC Pinout & Datasheet</div>
+          <p class="muted" style="margin:4px 0 0;">Pin voltages & IC datasheet හොයන්න</p>
+        </a>
+      `;
+
+      const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+      const matched = allRepairs.filter(r => {
+        const hay = `${r.brand} ${r.model} ${r.faultTitle} ${r.checkedParts} ${r.replacedPart}`.toLowerCase();
+        return terms.some(t => hay.includes(t));
+      });
+
+      const matchBox = document.getElementById("diagramMatchedRepairs");
+      if (matched.length === 0) {
+        matchBox.innerHTML = `<p class="muted" style="grid-column:1/-1;margin:0;">මෙම keyword එකට ගැළපෙන database photos තවම නැත. ඉහත Online Search buttons භාවිතා කරන්න.</p>`;
+      } else {
+        matchBox.innerHTML = matched.map(r => buildRepairCardHtml(r)).join("");
+      }
+    }
+
+    // =========================================================================
+    // IC & COMPONENT LOOKUP + BOOKMARKS
+    // =========================================================================
+    function renderPartLookup() {
+      const q = (document.getElementById("partLookupInput").value || "").toLowerCase().trim();
+      const box = document.getElementById("partLookupResults");
+
+      const list = allRepairs.filter(r => {
+        if (!q) return true;
+        const hay = `${r.brand} ${r.model} ${r.faultTitle} ${r.checkedParts} ${r.replacedPart}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      if (list.length === 0) {
+        box.innerHTML = `<p class="muted" style="margin:0;">ගැළපෙන IC / Component notes හමු නොවීය.</p>`;
+        return;
+      }
+
+      box.innerHTML = list.map(r => `
+        <div class="info-box row-between" style="padding:12px 14px;">
+          <div class="stack-sm" style="gap:4px;flex:1;min-width:220px;">
+            <div style="font-size:14px;font-weight:700;color:#111827;">
+              ${escapeHtml(r.brand)} — ${escapeHtml(r.model)}
+              <span style="color:#ea580c;">(${escapeHtml(r.faultTitle)})</span>
+            </div>
+            <p style="margin:0;color:#15803d;"><strong>Replaced / Solution:</strong> ${escapeHtml(r.replacedPart)}</p>
+            <p class="muted" style="margin:0;"><strong>Checked:</strong> ${escapeHtml(r.checkedParts)}</p>
+          </div>
+          <a href="https://www.google.com/search?q=${encodeURIComponent(r.model + ' ' + r.brand + ' datasheet')}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            Datasheet ↗
+          </a>
+        </div>
+      `).join("");
+    }
+
+    function toggleSaveRepair(id) {
+      if (savedRepairIds.includes(id)) {
+        savedRepairIds = savedRepairIds.filter(x => x !== id);
+      } else {
+        savedRepairIds.unshift(id);
+      }
+      localStorage.setItem("sl_tech_saved_repairs", JSON.stringify(savedRepairIds));
+      updateSavedBadge();
+      renderRepairs();
+      renderSavedRepairs();
+    }
+
+    function updateSavedBadge() {
+      document.getElementById("savedCountBadge").textContent = savedRepairIds.length;
+    }
+
+    function renderSavedRepairs() {
+      const grid = document.getElementById("savedRepairsGrid");
+      const savedList = allRepairs.filter(r => savedRepairIds.includes(r.id));
+      if (savedList.length === 0) {
+        grid.innerHTML = `<p class="muted" style="grid-column:1/-1;margin:0;">තවම repair records bookmark කර නැත. Card එකේ "Save" button එක click කරන්න.</p>`;
+        return;
+      }
+      grid.innerHTML = savedList.map(r => buildRepairCardHtml(r)).join("");
+    }
+
+    // =========================================================================
+    // ADMIN PANEL, 30-DAY EXPIRY & DEACTIVATE CONTROL (STRICTLY ADMIN ONLY)
+    // =========================================================================
+    function loadAdminData() {
+      if (!isAdminUser()) return;
+      renderAdminAllPosts();
+
+      if (useFallbackStorage || !db) {
+        const pays = JSON.parse(localStorage.getItem("demo_payments") || "[]");
+        const users = Object.entries(JSON.parse(localStorage.getItem("demo_users") || "{}")).map(([uid, u]) => ({ uid, ...u }));
+        renderAdminPayments(pays);
+        renderAdminUsers(users);
+        return;
+      }
+
+      db.ref("repair_hub/payments").off();
+      db.ref("repair_hub/payments").on("value", snap => {
+        if (!isAdminUser()) return;
+        const pays = Object.values(snap.val() || {}).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderAdminPayments(pays);
+      });
+
+      db.ref("repair_hub/users").off();
+      db.ref("repair_hub/users").on("value", snap => {
+        if (!isAdminUser()) return;
+        const raw = snap.val() || {};
+        const users = Object.entries(raw).map(([uid, u]) => ({ uid, ...u }));
+        renderAdminUsers(users);
+      });
+    }
+
+    function renderAdminAllPosts() {
+      if (!isAdminUser()) return;
+      const container = document.getElementById("adminAllPostsList");
+      if (!container) return;
+
+      const filter = document.getElementById("adminPostTypeFilter").value;
+
+      const combined = [
+        ...allRepairs.map(r => ({
+          kind: "REPAIR",
+          id: r.id,
+          title: `${r.brand} ${r.model} — ${r.faultTitle}`,
+          detail: `Solution: ${r.replacedPart}`,
+          authorName: r.authorName,
+          memberId: r.authorMemberId || "-",
+          phone: "",
+          imageUrl: r.imageUrl || "",
+          statusLabel: r.category,
+          createdAt: r.createdAt || 0
+        })),
+        ...allSpareParts.map(p => {
+          const kind = normalizeListingType(p);
+          return {
+            kind,
+            id: p.id,
+            title: p.title,
+            detail: `${p.description} ${p.price ? `(Rs. ${Number(p.price).toLocaleString()})` : ""}`,
+            authorName: p.sellerName,
+            memberId: p.sellerMemberId || "-",
+            phone: p.phone || "",
+            imageUrl: p.imageUrl || "",
+            statusLabel: kind === "WANTED" ? (p.sold ? "FULFILLED" : "WANTED OPEN") : (p.sold ? "SOLD" : "FOR SALE"),
+            createdAt: p.createdAt || 0
+          };
+        })
+      ].sort((a, b) => b.createdAt - a.createdAt);
+
+      const filtered = combined.filter(item => filter === "ALL" || item.kind === filter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="muted" style="margin:0;">මෙම කාණ්ඩය යටතේ posts නොමැත.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const pillClass = item.kind === "REPAIR"
+          ? "pill-emerald"
+          : (item.kind === "SELL" ? "pill-orange" : "pill-sky");
+
+        const deleteCall = item.kind === "REPAIR"
+          ? `deleteRepairRecord('${escapeAttr(item.id)}')`
+          : `deleteSparePart('${escapeAttr(item.id)}')`;
+
+        return `
+          <div class="info-box row-between" style="padding:12px;">
+            <div class="row-gap" style="align-items:flex-start;gap:12px;flex:1;min-width:240px;">
+              ${item.imageUrl
+                ? `<img src="${escapeAttr(item.imageUrl)}" onclick="openImageModal('${encodeURIComponent(item.imageUrl)}')" style="width:56px;height:56px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid #d1d5db;flex-shrink:0;" />`
+                : `<div style="width:56px;height:56px;border-radius:8px;background:#f3f4f6;border:1px solid #d1d5db;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">${item.kind === 'WANTED' ? '🙋' : '🔧'}</div>`
+              }
+              <div style="font-size:12px;">
+                <div class="row-gap" style="margin-bottom:4px;">
+                  <span class="pill ${pillClass}">${item.kind} • ${escapeHtml(item.statusLabel)}</span>
+                  <span class="pill pill-orange">[${escapeHtml(item.memberId)}]</span>
+                  <strong style="color:#111827;">${escapeHtml(item.authorName)}</strong>
+                  ${item.phone ? `<span class="muted">(${escapeHtml(item.phone)})</span>` : ""}
+                </div>
+                <div style="font-weight:700;font-size:13px;color:#111827;">${escapeHtml(item.title)}</div>
+                <div class="muted" style="margin-top:2px;">${escapeHtml(item.detail)}</div>
+              </div>
+            </div>
+            <div class="row-gap">
+              ${item.kind !== "REPAIR" ? `<button type="button" onclick="toggleSpareSold('${escapeAttr(item.id)}')" class="btn btn-secondary">Toggle Status</button>` : ""}
+              <button type="button" onclick="${deleteCall}" class="btn btn-danger">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAdminPayments(payments) {
+      if (!isAdminUser()) return;
+      const pending = payments.filter(p => p.status === "pending");
+      document.getElementById("pendingCountBadge").textContent = pending.length;
+
+      const list = document.getElementById("adminPaymentsList");
+      if (pending.length === 0) {
+        list.innerHTML = `<p class="muted" style="margin:0;">දැනට අනුමත කිරීමට ඇති ගෙවීම් නොමැත.</p>`;
+        return;
+      }
+
+      list.innerHTML = pending.map(p => `
+        <div class="info-box row-between" style="padding:12px;">
+          <div class="row-gap" style="gap:12px;">
+            <img src="${escapeAttr(p.slipUrl)}" onclick="openImageModal('${encodeURIComponent(p.slipUrl)}')" style="width:56px;height:56px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid #d1d5db;" title="Click to view slip" />
+            <div style="font-size:12px;">
+              <div style="font-weight:700;font-size:13px;color:#111827;">
+                <span class="pill pill-orange">[${escapeHtml(p.memberId || "N/A")}]</span>
+                ${escapeHtml(p.userName)}
+                <span class="muted">(${escapeHtml(p.userPhone || "-")})</span>
+              </div>
+              <div style="color:#ea580c;font-weight:600;margin-top:2px;">Ref: ${escapeHtml(p.refNo)} • Rs. ${escapeHtml(String(p.amount || 100))}</div>
+              <button type="button" onclick="openImageModal('${encodeURIComponent(p.slipUrl)}')" class="btn btn-secondary" style="margin-top:4px;padding:4px 10px;">Slip Photo එක බලන්න</button>
+            </div>
+          </div>
+          <div class="row-gap">
+            <button type="button" onclick="approvePayment('${escapeAttr(p.id)}', '${escapeAttr(p.uid)}')" class="btn btn-orange">
+              ✓ Approve (30 Days) & PIN
+            </button>
+            <button type="button" onclick="rejectPayment('${escapeAttr(p.id)}', '${escapeAttr(p.uid)}')" class="btn btn-danger">
+              ✕ Reject
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAdminUsers(users) {
+      if (!isAdminUser()) return;
+      const container = document.getElementById("adminUsersList");
+      if (users.length === 0) {
+        container.innerHTML = `<p class="muted" style="margin:0;">තවම සාමාජිකයින් register වී නොමැත.</p>`;
+        return;
+      }
+      const now = Date.now();
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Member ID</th>
+              <th>Name</th>
+              <th>PIN</th>
+              <th>Days Left</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${users.map(u => {
+              const targetIsAdmin = isAdminUser(u);
+              const expiry = Number(u.subExpiry || 0);
+              const isTimeExpired = !targetIsAdmin && u.subStatus === "active" && expiry > 0 && expiry <= now;
+              const effectiveStatus = targetIsAdmin
+                ? "admin"
+                : (isTimeExpired ? "expired" : String(u.subStatus || "unpaid").toLowerCase());
+
+              const daysLeft = targetIsAdmin
+                ? "∞"
+                : (effectiveStatus === "active" && expiry > now ? `${Math.ceil((expiry - now) / 86400000)}d` : "0d");
+
+              const pillCls = effectiveStatus === "active" || effectiveStatus === "admin"
+                ? "pill-emerald"
+                : (effectiveStatus === "pending" ? "pill-amber" : "pill-rose");
+
+              const actionBtn = targetIsAdmin
+                ? `<span class="muted">Protected</span>`
+                : (effectiveStatus === "active"
+                    ? `<button type="button" onclick="deactivateMember('${escapeAttr(u.uid)}', '${escapeAttr(u.name || u.memberId || '')}')" class="btn btn-danger">Deactivate</button>`
+                    : `<button type="button" onclick="reactivateMember30Days('${escapeAttr(u.uid)}', '${escapeAttr(u.name || u.memberId || '')}')" class="btn btn-success">Activate 30D</button>`);
+
+              return `
+                <tr>
+                  <td><span class="pill pill-orange">${escapeHtml(u.memberId || "-")}</span></td>
+                  <td style="font-weight:700;color:#111827;">${escapeHtml(u.name || "-")}</td>
+                  <td style="font-family:monospace;font-weight:700;color:#ea580c;">${escapeHtml(u.accessPin || "-")}</td>
+                  <td style="font-family:monospace;font-weight:700;">${daysLeft}</td>
+                  <td><span class="pill ${pillCls}">${escapeHtml(effectiveStatus.toUpperCase())}</span></td>
+                  <td>${actionBtn}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function deactivateMember(uid, label) {
+      if (!isAdminUser()) return;
+      if (!confirm(`${label} ගේ ගිණුම දැන්ම Deactivate කරන්නද?`)) return;
+
+      if (useFallbackStorage || !db) {
+        const users = JSON.parse(localStorage.getItem("demo_users") || "{}");
+        if (users[uid]) {
+          users[uid].subStatus = "deactivated";
+          users[uid].subExpiry = 0;
+        }
+        localStorage.setItem("demo_users", JSON.stringify(users));
+        alert("Member Deactivate කරන ලදී!");
+        loadAdminData();
+        return;
+      }
+
+      await db.ref("repair_hub/users/" + uid).update({
+        subStatus: "deactivated",
+        subExpiry: 0
+      });
+      alert("Member Deactivate කරන ලදී!");
+    }
+
+    async function reactivateMember30Days(uid, label) {
+      if (!isAdminUser()) return;
+      if (!confirm(`${label} ගේ ගිණුම දින 30කට Active කර අලුත් PIN එකක් දෙන්නද?`)) return;
+
+      const expiry = Date.now() + MEMBERSHIP_MS;
+      const newPin = generateAccessPin();
+
+      if (useFallbackStorage || !db) {
+        const users = JSON.parse(localStorage.getItem("demo_users") || "{}");
+        if (users[uid]) {
+          users[uid].subStatus = "active";
+          users[uid].subExpiry = expiry;
+          users[uid].accessPin = newPin;
+        }
+        localStorage.setItem("demo_users", JSON.stringify(users));
+        alert(`Member දින 30කට Active කරන ලදී! PIN: ${newPin}`);
+        loadAdminData();
+        return;
+      }
+
+      await db.ref("repair_hub/users/" + uid).update({
+        subStatus: "active",
+        subExpiry: expiry,
+        accessPin: newPin
+      });
+      alert(`Member දින 30කට Active කරන ලදී! PIN: ${newPin}`);
+    }
+
+    async function approvePayment(payId, uid) {
+      if (!isAdminUser()) return;
+      const expiry = Date.now() + MEMBERSHIP_MS;
+      const newPin = generateAccessPin();
+
+      if (useFallbackStorage || !db) {
+        const pays = JSON.parse(localStorage.getItem("demo_payments") || "[]");
+        const p = pays.find(x => x.id === payId);
+        if (p) {
+          p.status = "approved";
+          p.generatedPin = newPin;
+        }
+        localStorage.setItem("demo_payments", JSON.stringify(pays));
+
+        const users = JSON.parse(localStorage.getItem("demo_users") || "{}");
+        if (users[uid]) {
+          users[uid].subStatus = "active";
+          users[uid].subExpiry = expiry;
+          users[uid].accessPin = newPin;
+        }
+        localStorage.setItem("demo_users", JSON.stringify(users));
+        alert(`Payment Approved (දින 30)! Generated PIN: ${newPin}`);
+        loadAdminData();
+        return;
+      }
+
+      await db.ref("repair_hub/payments/" + payId).update({ status: "approved", generatedPin: newPin });
+      await db.ref("repair_hub/users/" + uid).update({
+        subStatus: "active",
+        subExpiry: expiry,
+        accessPin: newPin
+      });
+      alert(`Payment Approved (දින 30)! Generated PIN: ${newPin}`);
+    }
+
+    async function rejectPayment(payId, uid) {
+      if (!isAdminUser()) return;
+      if (useFallbackStorage || !db) {
+        const pays = JSON.parse(localStorage.getItem("demo_payments") || "[]");
+        const p = pays.find(x => x.id === payId);
+        if (p) p.status = "rejected";
+        localStorage.setItem("demo_payments", JSON.stringify(pays));
+
+        const users = JSON.parse(localStorage.getItem("demo_users") || "{}");
+        if (users[uid]) users[uid].subStatus = "unpaid";
+        localStorage.setItem("demo_users", JSON.stringify(users));
+        loadAdminData();
+        return;
+      }
+
+      await db.ref("repair_hub/payments/" + payId + "/status").set("rejected");
+      await db.ref("repair_hub/users/" + uid + "/subStatus").set("unpaid");
+    }
+
+    // =========================================================================
+    // REPAIR DATABASE CRUD & RENDERING
+    // =========================================================================
+    async function submitRepairRecord(e) {
+      e.preventDefault();
+      const btn = document.getElementById("submitRepairBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving Repair Record...";
+
+      try {
+        const file = document.getElementById("repImageFile").files[0];
+        const imageUrl = await uploadImageFile(file);
+
+        const record = {
+          id: "rep_" + Date.now(),
+          authorUid: currentUser.uid,
+          authorMemberId: currentUserProfile.memberId || "",
+          authorName: currentUserProfile.name,
+          authorCity: currentUserProfile.city || "",
+          itemType: document.getElementById("repItemType").value,
+          category: document.getElementById("repCategory").value,
+          brand: document.getElementById("repBrand").value.trim(),
+          model: document.getElementById("repModel").value.trim(),
+          faultTitle: document.getElementById("repFault").value.trim(),
+          checkedParts: document.getElementById("repChecked").value.trim(),
+          replacedPart: document.getElementById("repReplaced").value.trim(),
+          imageUrl,
+          createdAt: Date.now()
+        };
+
+        if (useFallbackStorage || !db) {
+          const reps = JSON.parse(localStorage.getItem("demo_repairs") || "[]");
+          reps.unshift(record);
+          localStorage.setItem("demo_repairs", JSON.stringify(reps));
+          loadRepairsFeed();
+        } else {
+          await db.ref("repair_hub/repairs/" + record.id).set(record);
+        }
+
+        e.target.reset();
+        alert("Repair Experience එක සාර්ථකව එකතු විය!");
+        switchDashTab("feed");
+      } catch (err) {
+        alert("Error: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Repair Experience එක Publish කරන්න";
+      }
+    }
+
+    function loadRepairsFeed() {
+      if (useFallbackStorage || !db) {
+        allRepairs = JSON.parse(localStorage.getItem("demo_repairs") || "[]");
+        document.getElementById("totalRepairsBadge").textContent = allRepairs.length;
+        renderRepairs();
+        if (isAdminUser()) renderAdminAllPosts();
+        return;
+      }
+      db.ref("repair_hub/repairs").off();
+      db.ref("repair_hub/repairs").on("value", (snap) => {
+        const data = snap.val() || {};
+        allRepairs = Object.values(data).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        document.getElementById("totalRepairsBadge").textContent = allRepairs.length;
+        renderRepairs();
+        if (isAdminUser()) renderAdminAllPosts();
+      });
+    }
+
+    function buildRepairCardHtml(r) {
+      const isSaved = savedRepairIds.includes(r.id);
+      const canDelete = currentUserProfile && (
+        isAdminUser() ||
+        (currentUser && r.authorUid === currentUser.uid)
+      );
+      return `
+        <article class="post-card">
+          <div>
+            <div class="post-thumb-wrap" onclick="openImageModal('${encodeURIComponent(r.imageUrl)}')">
+              <img src="${escapeAttr(r.imageUrl)}" alt="Fault Location" class="post-thumb" />
+              <span class="pill pill-orange" style="position:absolute;top:10px;left:10px;">
+                ${escapeHtml(r.itemType)} • ${escapeHtml(r.category)}
+              </span>
+              <button type="button" onclick="event.stopPropagation(); toggleSaveRepair('${escapeAttr(r.id)}')"
+                class="btn ${isSaved ? 'btn-amber' : 'btn-secondary'}" style="position:absolute;top:10px;right:10px;padding:4px 10px;font-size:11px;">
+                ${isSaved ? '📌 Saved' : '+ Save'}
+              </button>
+              <span class="pill" style="position:absolute;bottom:10px;right:10px;background:rgba(17,24,39,0.78);color:#fff;">🔍 Zoom Photo</span>
+            </div>
+
+            <div class="post-body">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#ea580c;">${escapeHtml(r.brand)} — ${escapeHtml(r.model)}</div>
+                <h3 style="margin:3px 0 0;font-size:15px;font-weight:700;color:#111827;">⚠️ ${escapeHtml(r.faultTitle)}</h3>
+              </div>
+
+              <div class="info-box">
+                <div style="font-weight:700;color:#374151;margin-bottom:3px;">🔎 Check කරපු කොටස්:</div>
+                <div>${escapeHtml(r.checkedParts)}</div>
+              </div>
+
+              <div class="solution-box">
+                <div style="font-weight:700;color:#9a3412;margin-bottom:3px;">✅ දාපු කෑල්ල / විසඳුම:</div>
+                <div>${escapeHtml(r.replacedPart)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="post-footer">
+            <span>👨‍🔧 ${escapeHtml(r.authorName)} ${r.authorMemberId ? `[${escapeHtml(r.authorMemberId)}]` : ""}</span>
+            <div class="row-gap">
+              <span>${new Date(r.createdAt || Date.now()).toLocaleDateString()}</span>
+              ${canDelete ? `<button type="button" onclick="deleteRepairRecord('${escapeAttr(r.id)}')" class="btn btn-danger" style="padding:3px 8px;font-size:11px;">Delete</button>` : ""}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderRepairs() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const typeFilter = document.getElementById("filterType").value;
+      const catFilter = document.getElementById("filterCategory").value;
+
+      const filtered = allRepairs.filter(r => {
+        const matchType = typeFilter === "ALL" || r.itemType === typeFilter;
+        const matchCat = catFilter === "ALL" || r.category === catFilter;
+        const text = `${r.brand} ${r.model} ${r.faultTitle} ${r.checkedParts} ${r.replacedPart}`.toLowerCase();
+        const matchQuery = !q || text.includes(q);
+        return matchType && matchCat && matchQuery;
+      });
+
+      const grid = document.getElementById("repairsGrid");
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="card-sm muted" style="grid-column:1/-1;text-align:center;padding:28px;">ගැළපෙන repair records හමු නොවීය.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(r => buildRepairCardHtml(r)).join("");
+    }
+
+    // =========================================================================
+    // HELPERS & SEED DATA
+    // =========================================================================
+    function openImageModal(encodedSrc) {
+      const src = decodeURIComponent(encodedSrc || "");
+      const safe = /^https?:\/\/|^data:image\/|^blob:/i.test(src);
+      if (!safe) return;
+      document.getElementById("modalImgSrc").src = src;
+      document.getElementById("imageModal").classList.remove("hidden");
+    }
+
+    function closeImageModal() {
+      document.getElementById("imageModal").classList.add("hidden");
+      document.getElementById("modalImgSrc").src = "";
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/`/g, "&#96;");
+    }
+
+    function initDemoData() {
+      if (!localStorage.getItem("demo_repairs")) {
+        const sample = [{
+          id: "rep_sample_1",
+          authorUid: "admin",
+          authorMemberId: "ADM-0001",
+          authorName: "I. M. A. S. Kumara",
+          authorCity: "Anuradhapura",
+          itemType: "Electronic",
+          category: "TV / Monitor",
+          brand: "Singer",
+          model: "32-inch LED (TP.V56.PB816)",
+          faultTitle: "Standby red light පත්තු වෙනවා, ON වෙන්නේ නැත",
+          checkedParts: "Main filter capacitor 400V 68uF check කළා 310V තියෙනවා. Secondary 12V හොඳයි, නමුත් 1.2V core regulator (U5) output 0V.",
+          replacedPart: "U5 (1117-1.2V) SMD regulator IC එක සහ ළඟ තිබුණු 10uF SMD capacitor එක replace කළා.",
+          imageUrl: "https://placehold.co/800x450/fff7ed/ea580c?text=Circuit+Board+Fault+Location+Sample",
+          createdAt: Date.now() - 3600000
+        }];
+        localStorage.setItem("demo_repairs", JSON.stringify(sample));
+      }
+
+      const existingSpares = JSON.parse(localStorage.getItem("demo_spares") || "[]");
+      const hasSell = existingSpares.some(x => normalizeListingType(x) === "SELL");
+      const hasWanted = existingSpares.some(x => normalizeListingType(x) === "WANTED");
+
+      if (!hasSell) {
+        existingSpares.unshift({
+          id: "spare_sample_1",
+          listingType: "SELL",
+          sellerUid: "admin",
+          sellerMemberId: "ADM-0001",
+          sellerName: "I. M. A. S. Kumara",
+          sellerCity: "Anuradhapura",
+          partType: "PCB Board",
+          condition: "Used / Tested",
+          price: 4500,
+          title: "TP.V56.PB816 Universal LED TV Main Board",
+          phone: "0711094820",
+          description: "Tested OK, HDMI / USB / AV ports සියල්ල හොඳට වැඩ කරනවා. 32-43 inch panels වලට ගැළපේ.",
+          imageUrl: "https://placehold.co/800x450/fff7ed/c2410c?text=PCB+Board+Spare+Sample",
+          sold: false,
+          createdAt: Date.now() - 1800000
+        });
+      }
+      if (!hasWanted) {
+        existingSpares.push({
+          id: "wanted_sample_1",
+          listingType: "WANTED",
+          sellerUid: "admin",
+          sellerMemberId: "ADM-0001",
+          sellerName: "I. M. A. S. Kumara",
+          sellerCity: "Anuradhapura",
+          partType: "PCB Board",
+          condition: "Wanted Request",
+          price: 3500,
+          title: "LG Front Load Washing Machine Inverter PCB",
+          phone: "0711094820",
+          description: "Working PCB එකක් හෝ fault නැති board එකක් තියෙනවා නම් කතා කරන්න.",
+          imageUrl: "",
+          sold: false,
+          createdAt: Date.now() - 900000
+        });
+      }
+      localStorage.setItem("demo_spares", JSON.stringify(existingSpares));
+    }
+  </script>
+</body>
+</html>
